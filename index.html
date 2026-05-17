@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MB — Quote Personalizzate</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Mono', 'Fira Code', 'Courier New', monospace;
+      background: #0B1221; color: #F1F5F9; min-height: 100vh;
+    }
+    /* ── Top bar ── */
+    .topbar {
+      background: #0F172A; border-bottom: 1px solid #1E293B;
+      padding: 13px 22px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 10;
+    }
+    .logo { background: #F59E0B; color: #0B1221; border-radius: 7px; padding: 3px 9px; font-weight: 900; font-size: 13px; letter-spacing: 1px; }
+    .topbar-title { font-weight: 700; font-size: 14px; color: #CBD5E1; letter-spacing: 0.5px; margin-left: 10px; }
+    /* ── Buttons ── */
+    .btn { border: none; border-radius: 10px; padding: 10px 24px; font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.85; }
+    .btn-yellow { background: #F59E0B; color: #0F172A; }
+    .btn-purple { background: #6366F1; color: #fff; }
+    .btn-green  { background: #10B981; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid #334155; color: #64748B; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 11px; font-family: inherit; }
+    .btn-outline:hover { border-color: #475569; color: #94A3B8; }
+    .btn-sm { padding: 7px 16px; font-size: 12px; border-radius: 8px; }
+    /* ── Layout ── */
+    .container { max-width: 720px; margin: 0 auto; padding: 24px 18px; }
+    /* ── Role selector ── */
+    #role-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; gap: 20px; }
+    .role-cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .role-card {
+      background: #0F172A; border-radius: 14px; padding: 28px 24px;
+      cursor: pointer; width: 190px; text-align: center; transition: all 0.2s;
+    }
+    .role-card:hover { transform: translateY(-3px); }
+    .role-card-icon { font-size: 32px; margin-bottom: 10px; }
+    .role-card-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .role-card-desc { font-size: 11px; color: #64748B; line-height: 1.5; }
+    /* ── Name screen ── */
+    .name-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 16px; }
+    /* ── Card ── */
+    .card { background: #1E293B; border: 1px solid #334155; border-radius: 14px; padding: 20px 20px 16px; margin-bottom: 24px; }
+    .section-title { font-size: 11px; font-weight: 700; margin-bottom: 16px; letter-spacing: 1px; }
+    /* ── Form ── */
+    label { display: block; font-size: 10px; color: #64748B; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; font-weight: 700; }
+    input, textarea, select {
+      width: 100%; background: #0F172A; border: 1px solid #334155; border-radius: 8px;
+      color: #F1F5F9; padding: 9px 12px; font-size: 13px; outline: none;
+      font-family: inherit; display: block;
+    }
+    textarea { resize: vertical; padding-top: 10px; }
+    input:focus, textarea:focus { border-color: #475569; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; }
+    /* ── Badge ── */
+    .badge { border-radius: 6px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; display: inline-block; }
+    /* ── Request card ── */
+    .req-card { background: #0F172A; border: 1px solid #1E293B; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; border-left-width: 3px; border-left-style: solid; }
+    .req-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .req-card-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .req-card-time { font-size: 10px; color: #475569; white-space: nowrap; }
+    .req-card-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 6px; }
+    .req-card-label { font-size: 9px; color: #475569; text-transform: uppercase; letter-spacing: 1px; }
+    .req-card-value { font-size: 13px; color: #E2E8F0; font-weight: 600; }
+    .req-card-quota { font-size: 20px; color: #F59E0B; font-weight: 800; text-align: right; }
+    .req-card-quota-alt { font-size: 15px; color: #6366F1; font-weight: 700; }
+    .req-note { font-size: 12px; color: #64748B; margin-bottom: 4px; }
+    .req-trader-note { font-size: 12px; color: #94A3B8; background: #1E293B; border-radius: 6px; padding: 6px 10px; margin-top: 6px; }
+    /* ── Filter tabs ── */
+    .filters { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+    .filter-btn { background: transparent; border: 1px solid #1E293B; color: #64748B; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 11px; font-family: inherit; }
+    .filter-btn.active { background: #1E293B; border-color: #475569; color: #F1F5F9; font-weight: 700; }
+    /* ── Response panel ── */
+    .response-panel { background: #1E293B; border: 1px solid #6366F1; border-radius: 12px; padding: 20px; margin-top: -8px; margin-bottom: 16px; }
+    .response-btns { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .resp-btn { border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 12px; font-family: inherit; font-weight: 700; border-width: 1.5px; border-style: solid; background: transparent; }
+    /* ── Utility ── */
+    .empty { color: #475569; font-size: 14px; padding: 16px 0; }
+    .pending-badge { background: #EF4444; color: #fff; border-radius: 20px; font-size: 11px; padding: 1px 8px; margin-left: 8px; font-weight: 700; }
+    .spinner { display: flex; justify-content: center; padding: 40px; }
+    .spinner-inner { width: 24px; height: 24px; border: 3px solid #1E293B; border-top: 3px solid #F59E0B; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-box { background: #EF444422; border: 1px solid #EF444444; color: #EF4444; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; }
+    .success-box { background: #10B98122; border: 1px solid #10B98144; color: #10B981; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .header-subtitle { font-size: 11px; color: #64748B; letter-spacing: 2px; text-transform: uppercase; }
+    .header-name { font-size: 20px; font-weight: 800; color: #F1F5F9; }
+    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .list-title { font-size: 11px; font-weight: 700; color: #64748B; letter-spacing: 1px; text-transform: uppercase; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div style="display:flex;align-items:center">
+    <span class="logo">MB</span>
+    <span class="topbar-title">Quote Personalizzate</span>
+  </div>
+  <button class="btn-outline hidden" id="btn-back" onclick="showRoleScreen()">← Ruoli</button>
+</div>
+
+<!-- ROLE SCREEN -->
+<div id="role-screen">
+  <div style="font-size:11px;color:#475569;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px">Seleziona il tuo ruolo</div>
+  <div class="role-cards">
+    <div class="role-card" style="border:1.5px solid #F59E0B33" onclick="startTipster()"
+      onmouseover="this.style.borderColor='#F59E0B99'" onmouseout="this.style.borderColor='#F59E0B33'">
+      <div class="role-card-icon">📨</div>
+      <div class="role-card-title" style="color:#F59E0B">Tipster</div>
+      <div class="role-card-desc">Richiedi una quota personalizzata</div>
+    </div>
+    <div class="role-card" style="border:1.5px solid #6366F133" onclick="startTrader()"
+      onmouseover="this.style.borderColor='#6366F199'" onmouseout="this.style.borderColor='#6366F133'">
+      <div class="role-card-icon">📊</div>
+      <div class="role-card-title" style="color:#6366F1">Trader</div>
+      <div class="role-card-desc">Valuta e rispondi alle richieste</div>
+    </div>
+  </div>
+  <div id="pending-notice" style="font-size:12px;color:#F59E0B;margin-top:8px;display:none"></div>
+</div>
+
+<!-- TIPSTER SCREEN -->
+<div id="tipster-screen" class="hidden">
+  <div class="container">
+    <!-- Name screen -->
+    <div id="tipster-name-screen" class="name-screen">
+      <div style="font-size:11px;color:#64748B;letter-spacing:2px;text-transform:uppercase">Accesso Tipster</div>
+      <div style="font-size:26px;font-weight:800;color:#F1F5F9">Come ti chiami?</div>
+      <input type="text" id="tipster-name-input" placeholder="Il tuo nome tipster..."
+        style="width:280px;text-align:center" onkeydown="if(event.key==='Enter') confirmTipsterName()" />
+      <button class="btn btn-yellow" onclick="confirmTipsterName()">Entra →</button>
+    </div>
+    <!-- Main screen -->
+    <div id="tipster-main" class="hidden">
+      <div class="header-row">
+        <div>
+          <div class="header-subtitle">Portale Tipster</div>
+          <div class="header-name" id="tipster-greeting"></div>
+        </div>
+        <button class="btn-outline" onclick="resetTipsterName()">Cambia utente</button>
+      </div>
+      <div id="tipster-error" class="error-box hidden"></div>
+      <div id="tipster-success" class="success-box hidden"></div>
+      <!-- Form -->
+      <div class="card">
+        <div class="section-title" style="color:#F59E0B">NUOVA RICHIESTA QUOTA</div>
+        <div class="form-grid">
+          <div><label>Evento *</label><input type="text" id="f-evento" placeholder="es. Milan vs Inter" /></div>
+          <div><label>Mercato *</label><input type="text" id="f-mercato" placeholder="es. 1X2, Over 2.5..." /></div>
+        </div>
+        <div class="form-group">
+          <label>Quota desiderata *</label>
+          <input type="number" id="f-quota" placeholder="es. 2.50" step="0.01" min="1" style="width:140px" />
+        </div>
+        <div class="form-group">
+          <label>Note aggiuntive</label>
+          <textarea id="f-note" rows="3" placeholder="Dettagli extra, importo, ecc."></textarea>
+        </div>
+        <button class="btn btn-yellow" id="btn-send" onclick="submitRequest()">Invia richiesta</button>
+      </div>
+      <!-- My requests -->
+      <div class="list-header">
+        <div class="list-title" id="tipster-list-title">Le mie richieste (0)</div>
+        <button class="btn-outline" onclick="loadTipsterRequests()">↻ Aggiorna</button>
+      </div>
+      <div id="tipster-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRADER SCREEN -->
+<div id="trader-screen" class="hidden">
+  <div class="container">
+    <!-- Name screen -->
+    <div id="trader-name-screen" class="name-screen">
+      <div style="font-size:11px;color:#64748B;letter-spacing:2px;text-transform:uppercase">Accesso Trader</div>
+      <div style="font-size:26px;font-weight:800;color:#F1F5F9">Quale trader sei?</div>
+      <input type="text" id="trader-name-input" placeholder="Il tuo nome..."
+        style="width:280px;text-align:center" onkeydown="if(event.key==='Enter') confirmTraderName()" />
+      <button class="btn btn-purple" onclick="confirmTraderName()">Entra →</button>
+    </div>
+    <!-- Main screen -->
+    <div id="trader-main" class="hidden">
+      <div class="header-row">
+        <div>
+          <div class="header-subtitle">Portale Trader</div>
+          <div class="header-name" id="trader-greeting"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-outline" style="color:#10B981;border-color:#10B98144" onclick="exportCSV()">⬇ Export CSV</button>
+          <button class="btn-outline" onclick="loadAllRequests()">↻ Aggiorna</button>
+          <button class="btn-outline" onclick="resetTraderName()">Cambia utente</button>
+        </div>
+      </div>
+      <div id="trader-error" class="error-box hidden"></div>
+      <!-- Filters -->
+      <div class="filters">
+        <button class="filter-btn active" data-filter="pending" onclick="setFilter('pending',this)">In attesa</button>
+        <button class="filter-btn" data-filter="approved" onclick="setFilter('approved',this)">Approvate</button>
+        <button class="filter-btn" data-filter="rejected" onclick="setFilter('rejected',this)">Rifiutate</button>
+        <button class="filter-btn" data-filter="counter" onclick="setFilter('counter',this)">Controproposta</button>
+        <button class="filter-btn" data-filter="all" onclick="setFilter('all',this)">Tutte</button>
+      </div>
+      <div id="trader-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const SCRIPT_URL = "INSERISCI_QUI_IL_TUO_URL";
+
+// ─── STATE ────────────────────────────────────────────────
+let allRequests = [];
+let currentFilter = "pending";
+let tipsterName = localStorage.getItem("mb_tipster") || "";
+let traderName  = localStorage.getItem("mb_trader")  || "";
+
+const STATUS = {
+  pending:  { label: "In attesa",      color: "#F59E0B" },
+  approved: { label: "Approvata",      color: "#10B981" },
+  rejected: { label: "Rifiutata",      color: "#EF4444" },
+  counter:  { label: "Controproposta", color: "#6366F1" },
+};
+
+// ─── API ──────────────────────────────────────────────────
+function apiCall(params) {
+  return new Promise((resolve, reject) => {
+    const cbName = "cb_" + Date.now();
+    const url = new URL(SCRIPT_URL);
+    Object.entries(params).forEach(([k,v]) => url.searchParams.append(k, v));
+    url.searchParams.append("callback", cbName);
+    window[cbName] = (data) => { delete window[cbName]; document.getElementById(cbName)?.remove(); resolve(data); };
+    const s = document.createElement("script");
+    s.id = cbName; s.src = url.toString();
+    s.onerror = () => { delete window[cbName]; s.remove(); reject(new Error("Errore di connessione")); };
+    setTimeout(() => { if(window[cbName]) { delete window[cbName]; s.remove(); reject(new Error("Timeout")); } }, 12000);
+    document.head.appendChild(s);
+  });
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────
+function showRoleScreen() {
+  hide("tipster-screen"); hide("trader-screen");
+  show("role-screen"); hide("btn-back");
+  updatePendingNotice();
+}
+
+function startTipster() {
+  hide("role-screen"); show("tipster-screen"); show("btn-back");
+  if (tipsterName) { showTipsterMain(); } else { show("tipster-name-screen"); hide("tipster-main"); }
+}
+
+function startTrader() {
+  hide("role-screen"); show("trader-screen"); show("btn-back");
+  if (traderName) { showTraderMain(); } else { show("trader-name-screen"); hide("trader-main"); }
+}
+
+function confirmTipsterName() {
+  const v = document.getElementById("tipster-name-input").value.trim();
+  if (!v) return;
+  tipsterName = v; localStorage.setItem("mb_tipster", v);
+  showTipsterMain();
+}
+
+function resetTipsterName() {
+  tipsterName = ""; localStorage.removeItem("mb_tipster");
+  hide("tipster-main"); show("tipster-name-screen");
+  document.getElementById("tipster-name-input").value = "";
+}
+
+function confirmTraderName() {
+  const v = document.getElementById("trader-name-input").value.trim();
+  if (!v) return;
+  traderName = v; localStorage.setItem("mb_trader", v);
+  showTraderMain();
+}
+
+function resetTraderName() {
+  traderName = ""; localStorage.removeItem("mb_trader");
+  hide("trader-main"); show("trader-name-screen");
+  document.getElementById("trader-name-input").value = "";
+}
+
+function showTipsterMain() {
+  hide("tipster-name-screen"); show("tipster-main");
+  document.getElementById("tipster-greeting").textContent = "Ciao, " + tipsterName + " 👋";
+  loadTipsterRequests();
+}
+
+function showTraderMain() {
+  hide("trader-name-screen"); show("trader-main");
+  document.getElementById("trader-greeting").textContent = "Ciao, " + traderName;
+  loadAllRequests();
+}
+
+// ─── TIPSTER ACTIONS ──────────────────────────────────────
+async function submitRequest() {
+  const evento = document.getElementById("f-evento").value.trim();
+  const mercato = document.getElementById("f-mercato").value.trim();
+  const quota = document.getElementById("f-quota").value.trim();
+  const note = document.getElementById("f-note").value.trim();
+  if (!evento || !mercato || !quota) { showError("tipster-error", "Compila i campi obbligatori (*)"); return; }
+
+  const btn = document.getElementById("btn-send");
+  btn.textContent = "Invio..."; btn.disabled = true;
+  hide("tipster-error"); hide("tipster-success");
+
+  try {
+    await apiCall({ action: "add", tipster: tipsterName, evento, mercato, cotaRichiesta: quota, note });
+    document.getElementById("f-evento").value = "";
+    document.getElementById("f-mercato").value = "";
+    document.getElementById("f-quota").value = "";
+    document.getElementById("f-note").value = "";
+    showSuccess("tipster-success", "✓ Richiesta inviata! Il trader riceverà una notifica email.");
+    loadTipsterRequests();
+  } catch(e) {
+    showError("tipster-error", "Errore di connessione. Riprova.");
+  }
+  btn.textContent = "Invia richiesta"; btn.disabled = false;
+}
+
+async function loadTipsterRequests() {
+  const list = document.getElementById("tipster-list");
+  list.innerHTML = '<div class="spinner"><div class="spinner-inner"></div></div>';
+  try {
+    const data = await apiCall({ action: "getAll" });
+    allRequests = data.requests || [];
+    const mine = allRequests.filter(r => r["Tipster"] === tipsterName);
+    document.getElementById("tipster-list-title").textContent = `Le mie richieste (${mine.length})`;
+    list.innerHTML = mine.length === 0
+      ? '<div class="empty">Nessuna richiesta ancora.</div>'
+      : mine.map(r => renderCard(r, "tipster")).join("");
+  } catch(e) {
+    list.innerHTML = '<div class="error-box">Errore di connessione.</div>';
+  }
+}
+
+// ─── TRADER ACTIONS ───────────────────────────────────────
+async function loadAllRequests() {
+  const list = document.getElementById("trader-list");
+  list.innerHTML = '<div class="spinner"><div class="spinner-inner"></div></div>';
+  hide("trader-error");
+  try {
+    const data = await apiCall({ action: "getAll" });
+    allRequests = data.requests || [];
+    renderTraderList();
+    updatePendingNotice();
+    // Update pending count in greeting
+    const pending = allRequests.filter(r => r["Status"] === "pending").length;
+    const badge = pending > 0 ? `<span class="pending-badge">${pending}</span>` : "";
+    document.getElementById("trader-greeting").innerHTML = "Ciao, " + traderName + badge;
+  } catch(e) {
+    list.innerHTML = '<div class="error-box">Errore di connessione.</div>';
+  }
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTraderList();
+}
+
+function renderTraderList() {
+  const list = document.getElementById("trader-list");
+  const filtered = currentFilter === "all"
+    ? allRequests
+    : allRequests.filter(r => r["Status"] === currentFilter);
+
+  // Update filter labels with counts
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    const f = btn.dataset.filter;
+    const count = f === "all" ? allRequests.length : allRequests.filter(r => r["Status"] === f).length;
+    const base = { pending:"In attesa", approved:"Approvate", rejected:"Rifiutate", counter:"Controproposta", all:"Tutte" }[f];
+    btn.textContent = count > 0 ? `${base} (${count})` : base;
+  });
+
+  list.innerHTML = filtered.length === 0
+    ? '<div class="empty">Nessuna richiesta in questa categoria.</div>'
+    : filtered.map(r => renderCard(r, "trader")).join("");
+}
+
+function openRespond(id) {
+  // Close any other open panels
+  document.querySelectorAll(".response-panel").forEach(p => p.remove());
+  const req = allRequests.find(r => r["ID"] == id);
+  if (!req) return;
+  const card = document.getElementById("card-" + id);
+  const panel = document.createElement("div");
+  panel.className = "response-panel";
+  panel.id = "panel-" + id;
+  panel.innerHTML = `
+    <div class="section-title" style="color:#6366F1">RISPOSTA</div>
+    <div class="response-btns">
+      <button class="resp-btn" id="rb-approved" style="border-color:#10B981;color:#10B981" onclick="selectStatus('approved','${id}')">✓ Approva</button>
+      <button class="resp-btn" id="rb-rejected" style="border-color:#EF4444;color:#EF4444" onclick="selectStatus('rejected','${id}')">✗ Rifiuta</button>
+      <button class="resp-btn" id="rb-counter"  style="border-color:#6366F1;color:#6366F1" onclick="selectStatus('counter','${id}')">↔ Controproposta</button>
+    </div>
+    <div id="quota-row-${id}" class="form-group">
+      <label>Quota confermata</label>
+      <input type="number" id="resp-quota-${id}" value="${req['Quota Richiesta']}" step="0.01" min="1" style="width:140px" />
+    </div>
+    <div class="form-group">
+      <label>Note per il tipster</label>
+      <textarea id="resp-note-${id}" rows="2" placeholder="Motivazione, condizioni speciali, ecc."></textarea>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-purple btn-sm" onclick="submitResponse('${id}')">Invia risposta</button>
+      <button class="btn-outline" onclick="document.getElementById('panel-${id}').remove()">Annulla</button>
+    </div>
+  `;
+  card.after(panel);
+  selectStatus("approved", id);
+}
+
+let selectedStatus = {};
+function selectStatus(status, id) {
+  selectedStatus[id] = status;
+  ["approved","rejected","counter"].forEach(s => {
+    const btn = document.getElementById("rb-" + s);
+    if (!btn) return;
+    const colors = { approved:"#10B981", rejected:"#EF4444", counter:"#6366F1" };
+    btn.style.background = s === status ? colors[s] : "transparent";
+    btn.style.color = s === status ? "#0F172A" : colors[s];
+  });
+  const quotaRow = document.getElementById("quota-row-" + id);
+  if (quotaRow) quotaRow.style.display = status === "rejected" ? "none" : "block";
+  const quotaLabel = document.querySelector(`#quota-row-${id} label`);
+  if (quotaLabel) quotaLabel.textContent = status === "counter" ? "Quota proposta" : "Quota confermata";
+}
+
+async function submitResponse(id) {
+  const status = selectedStatus[id] || "approved";
+  const cotaProposta = document.getElementById("resp-quota-" + id)?.value || "";
+  const note = document.getElementById("resp-note-" + id)?.value || "";
+  try {
+    await apiCall({ action: "respond", id, status, trader: traderName, cotaProposta, responseNote: note });
+    document.getElementById("panel-" + id)?.remove();
+    loadAllRequests();
+  } catch(e) {
+    showError("trader-error", "Errore nell'invio della risposta.");
+  }
+}
+
+function exportCSV() {
+  const headers = ["ID","Timestamp","Tipster","Evento","Mercato","Quota Richiesta","Note Tipster","Status","Trader","Quota Proposta","Note Trader","Data Risposta"];
+  const rows = allRequests.map(r => headers.map(h => `"${String(r[h]||"").replace(/"/g,'""')}"`).join(","));
+  const csv = [headers.map(h=>`"${h}"`).join(","), ...rows].join("\n");
+  const blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = "quote_marathonbet.csv"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── RENDER ───────────────────────────────────────────────
+function renderCard(r, role) {
+  const status = r["Status"] || "pending";
+  const s = STATUS[status] || STATUS.pending;
+  const quotaAlt = r["Quota Proposta"] && r["Quota Proposta"] !== r["Quota Richiesta"]
+    ? `<div class="req-card-quota-alt">→ ${r["Quota Proposta"]}</div>` : "";
+  const tipsterLabel = role === "trader" ? `<span style="font-size:13px;font-weight:800;color:#F59E0B">${r["Tipster"]}</span>` : "";
+  const traderLabel = r["Trader"] ? `<span style="font-size:11px;color:#475569">→ ${r["Trader"]}</span>` : "";
+  const noteHtml = r["Note Tipster"] ? `<div class="req-note"><span style="color:#475569">Note: </span>${r["Note Tipster"]}</div>` : "";
+  const traderNoteHtml = r["Note Trader"] ? `<div class="req-trader-note"><span style="color:#6366F1;font-weight:700">Trader: </span>${r["Note Trader"]}</div>` : "";
+  const respondBtn = role === "trader" && status === "pending"
+    ? `<button class="btn btn-purple btn-sm" style="margin-top:12px" onclick="openRespond('${r["ID"]}')">Rispondi</button>` : "";
+
+  return `
+    <div class="req-card" id="card-${r["ID"]}" style="border-left-color:${s.color}">
+      <div class="req-card-header">
+        <div class="req-card-meta">
+          ${tipsterLabel}
+          <span class="badge" style="background:${s.color}22;color:${s.color};border:1px solid ${s.color}55">${s.label}</span>
+          ${traderLabel}
+        </div>
+        <span class="req-card-time">${r["Timestamp"]}</span>
+      </div>
+      <div class="req-card-grid">
+        <div><div class="req-card-label">Evento</div><div class="req-card-value">${r["Evento"]}</div></div>
+        <div><div class="req-card-label">Mercato</div><div class="req-card-value">${r["Mercato"]}</div></div>
+        <div><div class="req-card-quota">${r["Quota Richiesta"]}${quotaAlt}</div></div>
+      </div>
+      ${noteHtml}${traderNoteHtml}${respondBtn}
+    </div>`;
+}
+
+// ─── UTILS ────────────────────────────────────────────────
+function show(id) { document.getElementById(id)?.classList.remove("hidden"); }
+function hide(id) { document.getElementById(id)?.classList.add("hidden"); }
+function showError(id, msg) { const el = document.getElementById(id); if(el){el.textContent=msg; el.classList.remove("hidden");} }
+function showSuccess(id, msg) { const el = document.getElementById(id); if(el){el.textContent=msg; el.classList.remove("hidden"); setTimeout(()=>el.classList.add("hidden"),5000);} }
+function updatePendingNotice() {
+  const pending = allRequests.filter(r => r["Status"]==="pending").length;
+  const el = document.getElementById("pending-notice");
+  if (pending > 0) { el.textContent = `⚠ ${pending} richieste in attesa`; el.style.display="block"; }
+  else { el.style.display="none"; }
+}
+
+// Init
+showRoleScreen();
+</script>
+</body>
+</html>
