@@ -372,10 +372,10 @@ function submitResponse(id){
   const cotaProposta=document.getElementById("resp-quota")?.value||"";
   const note=document.getElementById("resp-note")?.value||"";
   const reqs=loadRequests();
+  // Find request BEFORE saving to get tipsterEmail
+  const req2=reqs.find(r=>r.id==id);
   saveRequests(reqs.map(r=>r.id==id?{...r,status,trader:traderName,cotaProposta,responseNote:note,respondedAt:new Date().toLocaleString("it-IT")}:r));
   allRequests=loadRequests();
-  // Send email to tipster
-  const req2=allRequests.find(r=>r.id==id);
   if(req2&&req2.tipsterEmail){
     const statusLabels={approved:"✅ Approvata",rejected:"❌ Rifiutata",counter:"↔ Controproposta"};
     emailjs.send(EJS_SERVICE, EJS_TEMPLATE_TIPSTER, {
