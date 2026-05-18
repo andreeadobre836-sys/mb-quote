@@ -255,6 +255,12 @@ function loadTipsterRequests(){
   document.getElementById("tipster-list").innerHTML=mine.length===0?'<div class="empty">Nessuna richiesta ancora.</div>':mine.map(r=>renderCard(r,"tipster")).join("");
 }
 
+document.addEventListener('click', function(e){
+  if(e.target.classList.contains('btn-rispondi')){
+    openRespond(e.target.dataset.id);
+  }
+});
+
 function loadAllRequests(){
   allRequests=loadRequests();
   renderTraderList();updatePendingNotice();
@@ -287,7 +293,7 @@ function renderCard(r,role){
   const hasDetails=r.dettagli||r.note;
   const detailsHtml=hasDetails?`<button class="btn-outline" onclick="toggleCardDetails('${r.id}')" style="font-size:10px;color:#6b6b80;margin-bottom:8px" id="det-btn-${r.id}">▼ Vedi dettagli</button><div id="det-${r.id}" class="details-box hidden">${r.dettagli?`<div style="font-size:12px;color:#94a3b8;margin-bottom:${r.note?"8px":"0"}"><span style="color:#6b6b80;font-weight:700">Dettagli: </span>${r.dettagli}</div>`:""} ${r.note?`<div style="font-size:12px;color:#94a3b8"><span style="color:#6b6b80;font-weight:700">Note: </span>${r.note}</div>`:""}</div>`:"";
   const traderNoteHtml=r.responseNote?`<div class="req-trader-note"><span style="color:#1a8fff;font-weight:700">Trader: </span>${r.responseNote}</div>`:"";
-  const respondBtn=role==="trader"&&status==="pending"?`<button class="btn-sm-blue" style="margin-top:12px" onclick="openRespond('${r.id}')">Rispondi</button>`:"";
+  const respondBtn=role==="trader"&&status==="pending"?`<button class="btn-sm-blue btn-rispondi" style="margin-top:12px" data-id="${r.id}">Rispondi</button>`:"";
   return `<div class="req-card" id="card-${r.id}" style="border-left-color:${s.color}"><div class="req-card-header"><div class="req-card-meta">${tipsterLabel}<span class="badge badge-${status}">${s.label}</span>${traderLabel}</div><span style="font-size:10px;color:#3a3a50;white-space:nowrap">${r.ts}</span></div><div class="req-card-grid"><div><div class="req-label">Evento</div><div class="req-value">${r.evento}</div></div><div><div class="req-label">Mercato</div><div class="req-value">${r.mercato}</div></div><div><div class="req-quota">${r.cotaRichiesta}${quotaAlt}</div></div></div>${importoHtml}${importoTotaleHtml}${detailsHtml}${traderNoteHtml}${respondBtn}</div>`;
 }
 
@@ -307,7 +313,8 @@ function openRespond(id){
   const panel=document.createElement("div");
   panel.className="resp-panel";panel.id="panel-"+id;
   panel.innerHTML="<div class='section-title-blue'>RISPOSTA</div><div class='resp-btns'><button class='resp-btn' id='rb-approved' style='border-color:#00a651;color:#00a651'>✓ Approva</button><button class='resp-btn' id='rb-rejected' style='border-color:#E8001C;color:#E8001C'>✗ Rifiuta</button><button class='resp-btn' id='rb-counter' style='border-color:#1a8fff;color:#1a8fff'>↔ Controproposta</button></div><div id='quota-row' class='form-group'><label id='quota-label'>Quota confermata</label><input type='number' id='resp-quota' value='"+req.cotaRichiesta+"' step='0.01' min='1' style='width:140px'/></div><div class='form-group'><label>Note per il tipster</label><textarea id='resp-note' rows='2' placeholder='Motivazione, condizioni speciali...'></textarea></div><div style='display:flex;gap:8px'><button class='btn-blue' id='btn-invia-resp'>Invia risposta</button><button class='btn-outline' id='btn-annulla-resp'>Annulla</button></div>";
-  card.after(panel);
+  if(card) card.after(panel);
+  else document.getElementById("trader-list").appendChild(panel);
   document.getElementById("rb-approved").onclick=()=>selectStatus("approved");
   document.getElementById("rb-rejected").onclick=()=>selectStatus("rejected");
   document.getElementById("rb-counter").onclick=()=>selectStatus("counter");
