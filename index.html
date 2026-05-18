@@ -328,8 +328,8 @@ function selectStatus(status){
 
 function submitResponse(id){
   const status=currentRespStatus||"approved";
-  const cotaProposta=document.getElementById("resp-quota-"+id)?.value||"";
-  const note=document.getElementById("resp-note-"+id)?.value||"";
+  const cotaProposta=document.getElementById("resp-quota")?.value||"";
+  const note=document.getElementById("resp-note")?.value||"";
   const reqs=loadRequests();
   saveRequests(reqs.map(r=>r.id==id?{...r,status,trader:traderName,cotaProposta,responseNote:note,respondedAt:new Date().toLocaleString("it-IT")}:r));
   allRequests=loadRequests();
