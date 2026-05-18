@@ -68,6 +68,7 @@ input:focus,textarea:focus{border-color:#3a3a5a}
 .tipster-name{font-size:13px;font-weight:800;color:#E8001C}
 .hidden{display:none}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
 
@@ -106,7 +107,8 @@ input:focus,textarea:focus{border-color:#3a3a5a}
     <div id="tipster-name-screen" class="name-screen">
       <div style="font-size:10px;color:#E8001C;letter-spacing:2px;text-transform:uppercase">Accesso Tipster</div>
       <div style="font-size:24px;font-weight:800;color:#e8e8f0">Come ti chiami?</div>
-      <input type="text" id="tipster-name-input" placeholder="Il tuo nome tipster..." style="width:280px;text-align:center" onkeydown="if(event.key==='Enter')confirmTipsterName()"/>
+      <input type="text" id="tipster-name-input" placeholder="Il tuo nome tipster..." style="width:280px;text-align:center" onkeydown="if(event.key==='Enter')document.getElementById('tipster-email-input').focus()"/>
+      <input type="email" id="tipster-email-input" placeholder="La tua email..." style="width:280px;text-align:center" onkeydown="if(event.key==='Enter')confirmTipsterName()"/>
       <button class="btn-red" onclick="confirmTipsterName()">Entra →</button>
     </div>
     <div id="tipster-main" class="hidden">
@@ -162,7 +164,9 @@ input:focus,textarea:focus{border-color:#3a3a5a}
     <div id="trader-name-screen" class="name-screen">
       <div style="font-size:10px;color:#1a8fff;letter-spacing:2px;text-transform:uppercase">Accesso Trader</div>
       <div style="font-size:24px;font-weight:800;color:#e8e8f0">Quale trader sei?</div>
-      <input type="text" id="trader-name-input" placeholder="Il tuo nome..." style="width:280px;text-align:center" onkeydown="if(event.key==='Enter')confirmTraderName()"/>
+      <input type="text" id="trader-name-input" placeholder="Il tuo nome..." style="width:280px;text-align:center" onkeydown="if(event.key==='Enter')document.getElementById('trader-pass-input').focus()"/>
+      <input type="password" id="trader-pass-input" placeholder="Password..." style="width:280px;text-align:center" onkeydown="if(event.key==='Enter')confirmTraderName()"/>
+      <div id="trader-pass-error" style="color:#E8001C;font-size:12px;display:none">Password errata!</div>
       <button class="btn-blue" onclick="confirmTraderName()">Entra →</button>
     </div>
     <div id="trader-main" class="hidden">
@@ -192,9 +196,17 @@ input:focus,textarea:focus{border-color:#3a3a5a}
 
 <script>
 const STORAGE_KEY="mb_requests_v2";
+const EJS_SERVICE="service_utznhcc";
+const EJS_TEMPLATE_TRADER="rs6sf3w";
+const EJS_TEMPLATE_TIPSTER="tiwu724";
+const EJS_PUBLIC_KEY="I-W5vKyIYm50y3eRw";
+const TRADER_PASSWORD="marathoN123";
+const TRADER_EMAIL="mbetquote@outlook.it";
+emailjs.init(EJS_PUBLIC_KEY);
 let allRequests=[];
 let currentFilter="pending";
 let tipsterName=localStorage.getItem("mb_tipster")||"";
+let tipsterEmail=localStorage.getItem("mb_tipster_email")||"";
 let traderName=localStorage.getItem("mb_trader")||"";
 let detailsVisible=false;
 let selectedStatus={};
@@ -219,9 +231,24 @@ function showRoleScreen(){hide("tipster-screen");hide("trader-screen");show("rol
 function startTipster(){hide("role-screen");show("tipster-screen");show("btn-back");if(tipsterName)showTipsterMain();else{show("tipster-name-screen");hide("tipster-main");}}
 function startTrader(){hide("role-screen");show("trader-screen");show("btn-back");if(traderName)showTraderMain();else{show("trader-name-screen");hide("trader-main");}}
 
-function confirmTipsterName(){const v=document.getElementById("tipster-name-input").value.trim();if(!v)return;tipsterName=v;localStorage.setItem("mb_tipster",v);showTipsterMain();}
-function resetTipster(){tipsterName="";localStorage.removeItem("mb_tipster");hide("tipster-main");show("tipster-name-screen");document.getElementById("tipster-name-input").value="";}
-function confirmTraderName(){const v=document.getElementById("trader-name-input").value.trim();if(!v)return;traderName=v;localStorage.setItem("mb_trader",v);showTraderMain();}
+function confirmTipsterName(){
+  const v=document.getElementById("tipster-name-input").value.trim();
+  const e=document.getElementById("tipster-email-input").value.trim();
+  if(!v||!e)return;
+  tipsterName=v;tipsterEmail=e;
+  localStorage.setItem("mb_tipster",v);
+  localStorage.setItem("mb_tipster_email",e);
+  showTipsterMain();
+}
+function resetTipster(){tipsterName="";tipsterEmail="";localStorage.removeItem("mb_tipster");localStorage.removeItem("mb_tipster_email");hide("tipster-main");show("tipster-name-screen");document.getElementById("tipster-name-input").value="";document.getElementById("tipster-email-input").value="";}
+function confirmTraderName(){
+  const v=document.getElementById("trader-name-input").value.trim();
+  const p=document.getElementById("trader-pass-input").value;
+  if(!v)return;
+  if(p!==TRADER_PASSWORD){document.getElementById("trader-pass-error").style.display="block";return;}
+  document.getElementById("trader-pass-error").style.display="none";
+  traderName=v;localStorage.setItem("mb_trader",v);showTraderMain();
+}
 function resetTrader(){traderName="";localStorage.removeItem("mb_trader");hide("trader-main");show("trader-name-screen");document.getElementById("trader-name-input").value="";}
 
 function showTipsterMain(){hide("tipster-name-screen");show("tipster-main");document.getElementById("tipster-greeting").textContent="Ciao, "+tipsterName+" 👋";loadTipsterRequests();}
@@ -240,10 +267,21 @@ function submitRequest(){
   btn.textContent="Invio...";btn.disabled=true;
   hide("tipster-error");hide("tipster-success");
   const reqs=loadRequests();
-  reqs.unshift({id:Date.now().toString(),ts:new Date().toLocaleString("it-IT"),status:"pending",tipster:tipsterName,evento,mercato,cotaRichiesta:quota,importo,importoTotale,dettagli,note,trader:"",cotaProposta:"",responseNote:"",respondedAt:""});
+  reqs.unshift({id:Date.now().toString(),ts:new Date().toLocaleString("it-IT"),status:"pending",tipster:tipsterName,tipsterEmail:tipsterEmail,evento,mercato,cotaRichiesta:quota,importo,importoTotale,dettagli,note,trader:"",cotaProposta:"",responseNote:"",respondedAt:""});
   saveRequests(reqs);allRequests=reqs;
+  // Send email to trader
+  emailjs.send(EJS_SERVICE, EJS_TEMPLATE_TRADER, {
+    tipster: tipsterName,
+    evento: evento,
+    mercato: mercato,
+    quota: quota,
+    importo: importo||"-",
+    importo_totale: importoTotale||"-",
+    note: dettagli||note||"-",
+    to_email: TRADER_EMAIL
+  }).catch(e=>console.log("Email error:",e));
   ["f-evento","f-mercato","f-quota","f-importo","f-importo-totale","f-dettagli","f-note"].forEach(id=>document.getElementById(id).value="");
-  showMsg("tipster-success","✓ Richiesta inviata con successo!");
+  showMsg("tipster-success","✓ Richiesta inviata! Il trader riceverà una notifica.");
   btn.textContent="Invia richiesta";btn.disabled=false;
   loadTipsterRequests();
 }
@@ -340,6 +378,21 @@ function submitResponse(id){
   const reqs=loadRequests();
   saveRequests(reqs.map(r=>r.id==id?{...r,status,trader:traderName,cotaProposta,responseNote:note,respondedAt:new Date().toLocaleString("it-IT")}:r));
   allRequests=loadRequests();
+  // Send email to tipster
+  const req2=allRequests.find(r=>r.id==id);
+  if(req2&&req2.tipsterEmail){
+    const statusLabels={approved:"✅ Approvata",rejected:"❌ Rifiutata",counter:"↔ Controproposta"};
+    emailjs.send(EJS_SERVICE, EJS_TEMPLATE_TIPSTER, {
+      tipster_email: req2.tipsterEmail,
+      evento: req2.evento,
+      mercato: req2.mercato,
+      quota: req2.cotaRichiesta,
+      status_label: statusLabels[status]||status,
+      status_color: status==="approved"?"00a651":status==="rejected"?"E8001C":"0057B8",
+      quota_proposta: cotaProposta||"-",
+      note_trader: note||"-"
+    }).catch(e=>console.log("Email tipster error:",e));
+  }
   document.getElementById("panel-"+id)?.remove();
   loadAllRequests();
 }
