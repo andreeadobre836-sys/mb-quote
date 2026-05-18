@@ -293,11 +293,7 @@ function loadTipsterRequests(){
   document.getElementById("tipster-list").innerHTML=mine.length===0?'<div class="empty">Nessuna richiesta ancora.</div>':mine.map(r=>renderCard(r,"tipster")).join("");
 }
 
-document.addEventListener('click', function(e){
-  if(e.target.classList.contains('btn-rispondi')){
-    openRespond(e.target.dataset.id);
-  }
-});
+
 
 function loadAllRequests(){
   allRequests=loadRequests();
@@ -417,6 +413,11 @@ function updatePendingNotice(){
 
 allRequests=loadRequests();
 showRoleScreen();
+
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('.btn-rispondi');
+  if(btn){ openRespond(btn.dataset.id); }
+});
 </script>
 </body>
 </html>
