@@ -207,7 +207,7 @@ let allRequests=[];
 let currentFilter="pending";
 let tipsterName=localStorage.getItem("mb_tipster")||"";
 let tipsterEmail=localStorage.getItem("mb_tipster_email")||"";
-let traderName=localStorage.getItem("mb_trader")||"";
+let traderName=""; // Always require password
 let detailsVisible=false;
 let selectedStatus={};
 let currentRespStatus="approved";
@@ -247,7 +247,7 @@ function confirmTraderName(){
   if(!v)return;
   if(p!==TRADER_PASSWORD){document.getElementById("trader-pass-error").style.display="block";return;}
   document.getElementById("trader-pass-error").style.display="none";
-  traderName=v;localStorage.setItem("mb_trader",v);showTraderMain();
+  traderName=v;showTraderMain();
 }
 function resetTrader(){traderName="";localStorage.removeItem("mb_trader");hide("trader-main");show("trader-name-screen");document.getElementById("trader-name-input").value="";document.getElementById("trader-pass-input").value="";}
 
